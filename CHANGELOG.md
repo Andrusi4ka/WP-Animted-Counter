@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 — 2026-12-19
+
+- Added the beacon (`beacon/`): reports to Relevant, also on deletion (`uninstall.php`; counters stay in the database).
+- Update checks read the release's `update.json` instead of GitHub's API (60 requests an hour from one server); View details shows the changelog.
+- A git working copy is no longer offered updates.
+- Releases also carry `wp-cunter.zip`, the same file, for updates from the centre.
+- Author: Relevant AS. Added an icon and screenshots.
+
 ## 1.9.1 — 2026-10-19
 
 - Fixed the leave-page warning on Save by restoring the native WordPress publishing container around the custom button.

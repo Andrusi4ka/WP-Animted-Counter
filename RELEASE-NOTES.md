@@ -1,11 +1,8 @@
-﻿**WP Animated Counter 1.9.1** adds native WordPress updates and counter duplication, and fixes the Save warning.
+**WP Animated Counter 1.10.0** reports to Relevant and checks for updates without GitHub's API.
 
-- Check for updates from the Plugins page and install future GitHub releases using the standard Update now action.
-- View release version details in WordPress. Update checks are cached and handle unavailable GitHub responses safely.
-- Duplicate a counter from All counters. The copy opens as a new draft, preserving settings and receiving its own shortcode ID.
-- Save new and existing counters without the incorrect leave-page warning.
+- Relevant AS sees which version a site has and can update it from afar. No names are sent; what is sent is listed in the README.
+- Update checks read one small file of the release, so they no longer fail where many sites or plugins share a server.
+- View details shows the changes of the new version.
 - Existing counters, settings and shortcodes are preserved.
 
-Validation: PHP 7.4/8.3/8.4 rendering and updater tests, admin/frontend tests, real Chrome animation checks, live WordPress save/duplicate/permissions checks, duplicate and dead-code scans.
-
-Install **wp-animated-counter-1.9.1.zip** using Plugins > Add New > Upload Plugin. Existing versions without the updater require this one-time manual installation; subsequent releases can be installed through WordPress. Keep the wp-cunter folder name. **SHA256SUMS.txt** contains the release ZIP checksum.
+Install **wp-animated-counter-1.10.0.zip** using Plugins > Add New > Upload Plugin, or update under Plugins from 1.9.1. Keep the wp-cunter folder name. **wp-cunter.zip** is the same file, for updates from Relevant's centre. **SHA256SUMS.txt** contains the checksums.

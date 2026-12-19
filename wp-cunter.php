@@ -1,24 +1,30 @@
 <?php
 /**
  * Plugin Name: WP Animated Counter
+ * Plugin URI: https://github.com/Andrusi4ka/WP-Animted-Counter
  * Description: Theme-independent counters with an admin editor, shortcodes and optional WPBakery integration.
- * Version: 1.9.1
+ * Version: 1.10.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: wp-cunter
  * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
- * Author: Andrii Boiko
+ * Author: Relevant AS
+ * Author URI: https://relevant.no/
  * Update URI: https://github.com/Andrusi4ka/WP-Animted-Counter
  */
 
 defined( 'ABSPATH' ) || exit;
-define('WPCUNTER_VERSION', '1.9.1');
+define('WPCUNTER_VERSION', '1.10.0');
+require_once __DIR__ . '/beacon/load.php';
 require_once __DIR__ . '/includes/admin.php';
 require_once __DIR__ . '/includes/responsive.php';
 require_once __DIR__ . '/includes/settings.php';
 require_once __DIR__ . '/includes/updates.php';
 require_once __DIR__ . '/includes/duplicates.php';
+
+// Reports to Relevant (beacon/README.md): never on the site's own pages. Counters take the capabilities of posts.
+Relevant_Beacon_Loader::plugin('wp-cunter', __FILE__, 'WP Animated Counter', 'edit_posts', 'Andrusi4ka/WP-Animted-Counter');
 
 /** Refresh browser caches after local asset changes without changing release metadata. */
 function wpcunter_asset_version($path) {

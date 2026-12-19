@@ -51,6 +51,7 @@ try {
 	wp_set_current_user($admins[0]);
 	$release_fixture = static function() { return array('version'=>'99.0.0','package'=>'https://github.com/Andrusi4ka/WP-Animted-Counter/releases/download/v99.0.0/wp-animated-counter-99.0.0.zip'); };
 	add_filter('pre_site_transient_wpcunter_github_release', $release_fixture);
+	add_filter('wpcunter_is_working_copy', '__return_false');
 	try {
 		$update = apply_filters('update_plugins_github.com', false, array(), plugin_basename(dirname(__DIR__) . '/wp-cunter.php'), array());
 		if (!is_array($update) || $update['version']!=='99.0.0') { throw new RuntimeException('Native update filter failed'); }
@@ -63,6 +64,7 @@ try {
 		wp_set_current_user($admins[0]);
 	} finally {
 		remove_filter('pre_site_transient_wpcunter_github_release', $release_fixture);
+		remove_filter('wpcunter_is_working_copy', '__return_false');
 	}
 	require_once $root . '/wp-admin/includes/post.php';
 	$translated = _wp_translate_postdata(true, array('ID'=>$created[1],'post_ID'=>$created[1],'post_type'=>'wpcunter','post_title'=>'WP Animated Counter integration fixture','post_status'=>'draft','publish'=>'Save'));

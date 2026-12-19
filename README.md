@@ -1,6 +1,10 @@
-# WP Animted Counter
+<img src="docs/icon.svg" width="96" alt="" align="right">
+
+# WP Animated Counter
 
 WP Animated Counter is a standalone WordPress plugin for reusable animated counters. It has an English admin editor, shortcodes and optional WPBakery integration. Woodmart, WP Swiper and jQuery are not required.
+
+![The editor: the numbers, the text, the appearance and the animation of a counter](docs/screenshot-editor.png)
 
 ## Install and use
 
@@ -36,6 +40,12 @@ Number/text sizes and weights, ring diameter/thickness and marker diameter have 
 
 Existing counter IDs and shortcodes remain valid. Legacy size presets are translated into their previous pixel values. Previously saved padding, margin, radius and background settings are retained for compatibility, while their controls are hidden. Removed placeholder effects fall back to number-only mode; old position attributes are ignored in favor of each effect's centered layout.
 
+## Reports to Relevant
+
+Once a day, and when one of Relevant's plugins is installed, updated, activated, deactivated or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also what the plugin says of itself: its description, author, requirements, latest changes and the pictures of its README. This is how Relevant knows where a fix is needed. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
+
+See [beacon/README.md](beacon/README.md).
+
 ## Development and verification
 
 Requires WordPress 6.0+ and PHP 7.4+. Node.js 24 is used only for development checks.
@@ -68,8 +78,8 @@ GitHub Actions runs PHP 7.4/8.3/8.4 checks and a Chrome run on PHP 8.3. Automate
 
 ## Release
 
-Updates are checked through the standard WordPress plugin update mechanism using public GitHub Releases. Under Plugins, use **Check for updates** to refresh immediately; when a newer release exists, WordPress displays **Update now**. Successful release metadata is cached for six hours; failures for five minutes. The plugin does not force automatic installation. Downloads use the release ZIP with the existing `wp-cunter/` directory; updating code does not delete counters or settings. Existing installations without the updater need this version installed once manually.
+Updates are checked through the standard WordPress plugin update mechanism using public GitHub Releases: the site reads the `update.json` of the latest release, not GitHub's API, which allows only 60 requests an hour from one server. A git working copy is never offered updates. Under Plugins, use **Check for updates** to refresh immediately; when a newer release exists, WordPress displays **Update now**. Successful release metadata is cached for six hours; failures for five minutes. The plugin does not force automatic installation. Downloads use the release ZIP with the existing `wp-cunter/` directory; updating code does not delete counters or settings. Existing installations without the updater need this version installed once manually.
 
-After committing production changes, `npm run build` creates a versioned ZIP and `SHA256SUMS.txt` from that exact commit. Tests, dependencies, workflows and development tools are excluded. A matching version tag runs CI before publishing the release and attaching the ZIP/checksum.
+After committing production changes, `npm run build` creates a versioned ZIP, `wp-cunter.zip` (the same file, which Relevant's centre installs), `update.json` and `SHA256SUMS.txt` from that exact commit. `beacon/` is the same folder in every plugin of Relevant, never changed in one of them. Tests, dependencies, workflows and development tools are excluded. A matching version tag runs CI before publishing the release and attaching the ZIP/checksum.
 
 GPL-3.0-or-later. See [LICENSE](LICENSE) and [third-party notices](THIRD-PARTY-NOTICES.md).

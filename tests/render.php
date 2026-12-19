@@ -4,6 +4,7 @@ define('ABSPATH', __DIR__);
 if (in_array('--autosave', $argv, true)) { define('DOING_AUTOSAVE', true); }
 function add_action($hook,$callback,...$args) { $GLOBALS['test_actions'][$hook][]=$callback; }
 function add_filter(...$args) {}
+function did_action($hook) { return 0; }
 function plugin_basename($file) { return basename(dirname($file)) . '/' . basename($file); }
 function add_shortcode($name,$callback) { $GLOBALS['test_shortcodes'][$name]=$callback; }
 function absint($value) { return abs((int)$value); }

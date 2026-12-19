@@ -56,5 +56,7 @@ jobs:
           body_path: RELEASE-NOTES.md
           files: |
             dist/wp-animated-counter-*.zip
+            dist/wp-cunter.zip
+            dist/update.json
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true

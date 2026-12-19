@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..');
 function files(dir) {
     return fs.readdirSync(dir, {withFileTypes: true}).flatMap(entry => {
         const name = path.join(dir, entry.name);
-        if (['node_modules', '.git', 'dist'].includes(entry.name)) return [];
+        if (['node_modules', '.git', 'dist', 'docs'].includes(entry.name)) return [];
         return entry.isDirectory() ? files(name) : [name];
     });
 }
@@ -55,4 +55,7 @@ for (const file of all.filter(name => /\.(jpg|png|svg)$/.test(name))) {
     const relative = path.relative(root, file).split(path.sep).join('/');
     assert.ok(logic.includes(relative), `Unreferenced image asset: ${relative}`);
 }
+const update = require('../scripts/update-json.cjs')(root, version, `wp-animated-counter-${version}.zip`);
+assert.equal(update.download_url, `https://github.com/Andrusi4ka/WP-Animted-Counter/releases/download/v${version}/wp-animated-counter-${version}.zip`);
+assert.ok(update.changelog.includes(`<h4>${version}</h4>`) && update.tested, 'update.json has the changes of this version');
 console.log(`PASS: ${production.length} source files, CSS selectors/properties, PHP references, asset duplicates and version consistency`);
