@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 — 2026-12-20
+
+- `update.json` names the plugin's slug, `wp-cunter`: Relevant's centre (Plugin Monitor 0.7.0 on) finds the plugin on GitHub by it. The plugin itself is unchanged.
+
 ## 1.10.0 — 2026-12-19
 
 - Added the beacon (`beacon/`): reports to Relevant, also on deletion (`uninstall.php`; counters stay in the database).

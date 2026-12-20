@@ -3,7 +3,7 @@
  * Plugin Name: WP Animated Counter
  * Plugin URI: https://github.com/Andrusi4ka/WP-Animted-Counter
  * Description: Theme-independent counters with an admin editor, shortcodes and optional WPBakery integration.
- * Version: 1.10.0
+ * Version: 1.10.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: wp-cunter
@@ -15,7 +15,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-define('WPCUNTER_VERSION', '1.10.0');
+define('WPCUNTER_VERSION', '1.10.1');
 require_once __DIR__ . '/beacon/load.php';
 require_once __DIR__ . '/includes/admin.php';
 require_once __DIR__ . '/includes/responsive.php';

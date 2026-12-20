@@ -4,7 +4,7 @@ Tags: counter, animated counter, wpbakery, responsive
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -19,6 +19,9 @@ Reports to Relevant: once a day, and when one of Relevant's plugins is installed
 Upload the release ZIP under Plugins > Add New > Upload Plugin, then activate WP Animated Counter. Create and publish a counter under Animated Counter, then paste its shortcode into a page.
 
 == Changelog ==
+
+= 1.10.1 =
+* Relevant's centre now finds WP Animated Counter by itself as soon as it is released, also before any site has it. Nothing changes on the sites.
 
 = 1.10.0 =
 * Reports to Relevant: the site tells Relevant AS which version of WP Animated Counter it has and when it is installed, updated, switched on or off or deleted, so Relevant knows where an update is needed, and can update it from afar. No names are sent, only roles; what is sent is listed in the plugin's description. Counters work as before.
