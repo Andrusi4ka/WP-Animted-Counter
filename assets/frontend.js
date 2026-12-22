@@ -36,11 +36,68 @@
             band.setAttribute('stroke-dashoffset', String(sweep * (1 - progress)));
             if (svg.style) svg.style.setProperty('--wpcunter-band-fill', Math.max(.001, sweep * 3.6 * progress) + 'deg');
         }
-        var marker = svg && svg.querySelector('.wpcunter-marker-orbit');
-        if (marker) {
-            var angle = Number(arc.dataset.startAngle) + sweep * 3.6 * progress;
-            marker.setAttribute('transform', 'rotate(' + angle + ' 50 50)');
+        // The marker and the speedometer needle both turn to the tip of the arc.
+        var angle = Number(arc.dataset.startAngle) + sweep * 3.6 * progress;
+        ['.wpcunter-marker-orbit', '.wpcunter-gauge-needle'].forEach(function (selector) {
+            var pointer = svg && svg.querySelector(selector);
+            if (pointer) pointer.setAttribute('transform', 'rotate(' + angle + ' 50 50)');
+        });
+    }
+    // Share of the scale a value fills: a speedometer's scale may end above the final value.
+    function progressAt(value, current) {
+        var start = Number(value.dataset.start);
+        var max = value.dataset.scaleMax === undefined ? Number(value.dataset.final) : Number(value.dataset.scaleMax);
+        if (max === start) return 1;
+        return Math.max(0, Math.min(1, (current - start) / (max - start)));
+    }
+    // Speedometer idle: after counting the needle never rests. It dips up to `amount` below the
+    // final value on a springy, underdamped motion with small kicks and a faint engine buzz.
+    // The number never exceeds the final value. Paused while off screen.
+    function wobble(value, number, arc) {
+        var amount = Number(value.dataset.wobble) || 0;
+        if (!number || amount <= 0 || reducedMotion.matches) return;
+        var final = Number(value.dataset.final);
+        var direction = final >= Number(value.dataset.start) ? 1 : -1;
+        var decimals = (String(final).split('.')[1] || '').length;
+        var current = final, velocity = 0, target = final, next = 0, last, running = false, visible = true;
+        function frame(now) {
+            if (!value.isConnected || reducedMotion.matches) {
+                number.textContent = String(final);
+                updateRing(arc, progressAt(value, final));
+                running = false;
+                return;
+            }
+            if (!visible) { running = false; last = undefined; return; }
+            if (last === undefined) last = now;
+            var dt = Math.min(.05, (now - last) / 1000);
+            last = now;
+            if (now >= next) {
+                // Mostly small dips near the top, now and then a deeper one.
+                var deep = Math.random() < .18;
+                target = final - direction * amount * (deep ? .55 + Math.random() * .45 : Math.random() * .4);
+                next = now + (deep ? 450 : 160) + Math.random() * 520;
+                if (Math.random() < .35) velocity -= direction * amount * (2 + Math.random() * 5);
+            }
+            velocity += (140 * (target - current) - 13 * velocity) * dt;
+            current += velocity * dt;
+            var shown = direction > 0 ? Math.min(final, current) : Math.max(final, current);
+            number.textContent = shown.toFixed(decimals);
+            var buzz = Math.sin(now / 23) * Math.sin(now / 71) * amount * .05;
+            updateRing(arc, progressAt(value, current + buzz));
+            window.requestAnimationFrame(frame);
         }
+        function run() {
+            if (running) return;
+            running = true;
+            window.requestAnimationFrame(frame);
+        }
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                visible = entries[entries.length - 1].isIntersecting;
+                if (visible) run();
+            }).observe(value);
+        }
+        run();
     }
     function animate(value) {
         if (value.dataset.counterState === 'done') return;
@@ -51,8 +108,9 @@
         var final = Number(value.dataset.final);
         var duration = Number(value.dataset.duration) || 2000;
         var arc = ringArc(value);
-        updateRing(arc, 1);
-        if (!number || reducedMotion.matches || start === final) return;
+        updateRing(arc, progressAt(value, final));
+        if (!number || reducedMotion.matches) return;
+        if (start === final) { wobble(value, number, arc); return; }
         var began;
         number.textContent = String(start);
         updateRing(arc, 0);
@@ -62,9 +120,10 @@
             var progress = Math.min(1, (now - began) / duration);
             if (reducedMotion.matches) progress = 1;
             var eased = value.dataset.slowDown === '1' ? 1 - Math.pow(1 - progress, 4) : progress;
-            updateRing(arc, eased);
+            updateRing(arc, progressAt(value, start + (final - start) * eased));
             number.textContent = progress === 1 ? String(final) : String(Math.ceil(start + (final - start) * eased));
             if (progress < 1) window.requestAnimationFrame(tick);
+            else wobble(value, number, arc);
         }
         window.requestAnimationFrame(tick);
     }
@@ -83,7 +142,7 @@
             reserveNumberWidth(value);
             var arc = ringArc(value);
             if (arc && !reducedMotion.matches && Number(value.dataset.start) !== Number(value.dataset.final)) {
-                updateRing(arc, 0);
+                updateRing(arc, progressAt(value, Number(value.dataset.start)));
             }
             if (observer) observer.observe(value); else animate(value);
         });

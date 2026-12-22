@@ -4,14 +4,14 @@
 
 WP Animated Counter is a standalone WordPress plugin for reusable animated counters. It has an English admin editor, shortcodes and optional WPBakery integration. Woodmart, WP Swiper and jQuery are not required.
 
-![The editor: the numbers, the text, the appearance and the animation of a counter](docs/screenshot-editor.png)
+![The settings screen: the effect and the menu on the left, the Speedometer page, the live preview on the right](docs/screenshot-editor.png)
 
 ## Install and use
 
 Download the plugin ZIP from [Releases](https://github.com/Andrusi4ka/WP-Animted-Counter/releases), upload it under **Plugins > Add New > Upload Plugin** and activate **WP Animated Counter**. Keep the `wp-cunter` folder name when updating an existing installation.
 
 1. Open **Animated Counter > Add counter** and enter a title.
-2. Configure **Numbers**, **Text**, **Appearance** and **Animations** on the single editor page.
+2. In **Counter settings**, choose the **Effect** with its duration on the left, then open **Numbers**, **Text**, **Appearance**, **Shape** (ring effects) or **Speedometer** in the menu below it. The preview on the right redraws the counter a moment after each change, at desktop, tablet or mobile width (the device buttons also switch the per-device fields), on a light or dark background; **Replay** runs the animation again. A color field is a swatch that opens the picker, as in Relevant Slider: the theme's colors (Woodmart's primary, secondary and link colors, or the theme's palette), black, greys and white, HEX / RGB / HSL, an eyedropper in Chrome, Edge and Opera, **Cancel** and **Default**.
 3. Click **Save** to publish a new counter or update an existing one. **Delete** moves a saved counter to Trash using WordPress permissions and nonce protection.
 4. Copy `[wpcunter_counter id="123"]` from **Embed counter**, or select the saved counter in the **Animated Counter** WPBakery element. With Woodmart it appears under **Theme elements**, otherwise under **Content**.
 
@@ -27,6 +27,7 @@ Download the plugin ZIP from [Releases](https://github.com/Andrusi4ka/WP-Animted
 - **Ring fill:** a complete circle fills in sync with the number.
 - **Arc with marker:** a 300-degree arc with a circular marker at its tip and a symmetric gap at the bottom.
 - **Gradient arc with marker:** an angular gradient from 0% opacity at the start to the selected color at 100% opacity by the marker. No separate outline. **Gradient thickness, px** directly controls the band width.
+- **Speedometer:** a gauge with tick marks and a gap centred at the bottom. It counts up once; after that the number keeps dipping just below the final value and the scale twitches on a springy motion, like a real speedometer at speed. Settings: **Scale maximum** (empty: the final value fills the scale), **Scale angle, degrees** (60–340, default 270), **Tick marks** (0–60, default 7), **Track and tick color**, **Show needle** with its **Needle color** (the needle follows the tip of the arc, also while it wobbles), and **Wobble at the end** (how far below the final value the number may dip, default 3; 0 turns it off). The wobble pauses off screen and is off with reduced motion; screen readers get the final value.
 
 All effects keep the number, suffix and label centered. Each effect defines its layout; obsolete alignment controls, placeholders and Design options tabs have been removed. The containing column positions the entire compact group through standard text or flex alignment. A compatibility class prevents Woodmart from forcing the group to full width, without calling theme APIs.
 

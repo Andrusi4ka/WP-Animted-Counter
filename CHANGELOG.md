@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 — 2026-12-22
+
+- New settings screen in the layout and colors of Relevant Slider: the effect and a menu of pages on the left (Numbers, Text, Appearance, Shape, Speedometer; pages that do not apply to the effect are hidden), the fields of the chosen page in grey blocks, switches instead of checkboxes, color fields as Relevant Slider's (a swatch that opens Pickr 1.9.1, bundled: the theme's colors, black, greys and white, HEX / RGB / HSL, an eyedropper where the browser has one, Cancel and Default), and a live preview on the right drawn by the server from the unsaved fields, at the device's width, on a light or dark background, with Replay.
+- Added the Speedometer effect: an arc of adjustable angle with tick marks and a track color, an optional scale maximum above the final value, an optional needle that follows the arc, and an idle wobble after counting, where the number dips slightly below the final value and the scale twitches. It runs once, pauses off screen and respects reduced motion.
+
 ## 1.10.1 — 2026-12-20
 
 - `update.json` names the plugin's slug, `wp-cunter`: Relevant's centre (Plugin Monitor 0.7.0 on) finds the plugin on GitHub by it. The plugin itself is unchanged.

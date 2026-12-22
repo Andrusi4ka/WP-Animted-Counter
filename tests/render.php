@@ -28,6 +28,14 @@ function selected($current,$value,$echo=false) { return (string)$current===(stri
 function checked($current,$value,$echo=false) { return $current===$value?' checked="checked"':''; }
 function sanitize_hex_color($value) { return preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i',$value)?$value:null; }
 function get_post($id) { return (object)array('post_type'=>'wpcunter','post_status'=>$id===2?'draft':'publish'); }
+function wp_json_encode($value) { return json_encode($value); }
+function get_template() { return $GLOBALS['test_template'] ?? 'twentytwentyfive'; }
+function get_option($name) { return $GLOBALS['test_options'][$name] ?? false; }
+function admin_url($path) { return '/wp-admin/' . $path; }
+function wp_create_nonce($action) { return 'nonce-' . $action; }
+function check_ajax_referer($action,$name) { $GLOBALS['test_referer']=array($action,$name); }
+function wp_send_json_success($data) { $GLOBALS['test_json']=$data; }
+function wp_send_json_error(...$args) { $GLOBALS['test_json_error']=$args; }
 function get_post_meta(...$args) { return $GLOBALS['test_metadata'] ?? array('label'=>'Saved counter','value'=>'250'); }
 require dirname(__DIR__) . '/wp-cunter.php';
 function check($condition,$message) { if (!$condition) throw new Exception($message); }
@@ -158,7 +166,37 @@ check($GLOBALS['test_saved']['padding']==='12' && $GLOBALS['test_saved']['backgr
 check($GLOBALS['test_saved']['slow_down']==='0','Unchecked slowdown persists');
 unset($GLOBALS['test_metadata']);
 check(wpcunter_sanitize_settings(array())['duration']==='2000','Default duration is 2000ms');
-check(array_keys(wpcunter_fields()['counter_animation'][1])===array('none','ring','ring_marker','ring_band'),'Only supported effects are offered');
+check(array_keys(wpcunter_fields()['counter_animation'][1])===array('none','ring','ring_marker','ring_band','speedometer'),'Only supported effects are offered');
+$gauge=wpcunter_render_counter(array('value'=>'60','label'=>'knop','counter_animation'=>'speedometer','gauge_ticks'=>'7','gauge_sweep'=>'270'));
+check(substr_count($gauge,'<line ')===7 && strpos($gauge,'wpcunter-gauge-ticks')!==false,'Speedometer draws the requested tick marks');
+check(strpos($gauge,'--wpcunter-ring-start:135deg')!==false && strpos($gauge,'data-sweep="75"')!==false,'Speedometer arc spans its angle with the gap centred at the bottom');
+check(strpos($gauge,'data-wobble="3"')!==false && strpos($gauge,'data-scale-max="60"')!==false && strpos($gauge,'stroke-dashoffset="0"')!==false,'Speedometer passes wobble and fills the scale at the final value');
+$scaled=wpcunter_render_counter(array('value'=>'60','gauge_max'=>'80','counter_animation'=>'speedometer','gauge_ticks'=>'0'));
+check(strpos($scaled,'data-scale-max="80"')!==false && strpos($scaled,'stroke-dashoffset="18.75"')!==false && strpos($scaled,'<line ')===false,'Scale maximum leaves the arc short of the end; zero ticks draw none');
+$clean=wpcunter_sanitize_settings(array('gauge_sweep'=>'999','gauge_ticks'=>'-4','gauge_wobble'=>'-1','gauge_max'=>'','track_color'=>'red'));
+check($clean['gauge_sweep']==='340' && $clean['gauge_ticks']==='0' && $clean['gauge_wobble']==='0' && $clean['gauge_max']==='' && $clean['track_color']==='','Speedometer settings are clamped and validated');
+check(wpcunter_sanitize_settings(array('gauge_wobble'=>'1.5'))['gauge_wobble']==='1.5','Wobble keeps decimals');
+check(strpos(wpcunter_render_counter(array('counter_animation'=>'ring_marker')),'data-wobble')===false,'Other effects do not wobble');
+check(strpos($gauge,'class="wpcunter-gauge-needle" transform="rotate(405.00 50 50)"')!==false && strpos($gauge,'--wpcunter-needle-color:#ffffff')!==false,'Needle is on by default and points at the final value');
+check(strpos(wpcunter_render_counter(array('counter_animation'=>'speedometer','gauge_needle'=>'0')),'wpcunter-gauge-needle')===false,'Needle can be turned off');
+check(substr_count($admin,'class="wpcunter-menu__item"')===5 && substr_count($admin,'class="wpcunter-section wpcunter-page"')===5,'Five menu pages');
+check(strpos($admin,'class="wpcunter-preview"')!==false && strpos($admin,'data-nonce="nonce-wpcunter_preview"')!==false && strpos($admin,'data-url="/wp-admin/admin-ajax.php"')!==false,'Preview panel with its endpoint');
+foreach (wpcunter_fields() as $key=>$field) { if ($field[3]==='general') { check(strpos($admin,'name="wpcunter_settings[' . $key . ']"')!==false,'Editor has field ' . $key); } }
+$_POST=array('wpcunter_settings'=>array('value'=>'60','counter_animation'=>'speedometer','id'=>'1','label'=>'<b>Fast</b>'));
+foreach ($GLOBALS['test_actions']['wp_ajax_wpcunter_preview'] as $preview) { $preview(); }
+check($GLOBALS['test_referer']===array('wpcunter_preview','nonce'),'Preview checks its nonce');
+check(strpos($GLOBALS['test_json']['html'],'data-counter-animation="speedometer"')!==false && strpos($GLOBALS['test_json']['html'],'Saved counter')===false && strpos($GLOBALS['test_json']['html'],'<b>')===false,'Preview renders the unsaved, sanitized fields, never a saved ID');
+$GLOBALS['test_can_edit']=false; unset($GLOBALS['test_json']);
+$GLOBALS['test_actions']['wp_ajax_wpcunter_preview'][0]();
+check(!isset($GLOBALS['test_json']) && isset($GLOBALS['test_json_error']),'Preview needs editing rights');
+$GLOBALS['test_can_edit']=true;
+check(strpos($admin,'type="color"')===false && substr_count($admin,'class="wpcunter-color__swatch"')===5,'Colors are swatches for the picker');
+check(strpos($admin,'class="wpcunter-color__value" name="wpcunter_settings[ring_color]" value="#cb943e"')!==false && strpos($admin,'<span class="wpcunter-color" data-default="#cb943e">')!==false,'A color keeps its value and default');
+check(array_column(wpcunter_palette(),'color')===array('#000000','#444444','#888888','#cccccc','#ffffff'),'Without Woodmart: black, greys and white');
+$GLOBALS['test_template']='woodmart'; $GLOBALS['test_options']['xts-woodmart-options']=array('primary-color'=>array('idle'=>'rgb(14, 186, 197)'),'secondary-color'=>'#fff','link-color'=>'bad');
+$palette=wpcunter_palette();
+check(array_column($palette,'color')===array('#0ebac5','#ffffff','#000000','#444444','#888888','#cccccc') && $palette[0]['name']==='Primary color' && $palette[1]['name']==='Secondary color','Woodmart colors first, each color once, invalid ones left out');
+unset($GLOBALS['test_template'], $GLOBALS['test_options']);
 check(strpos($admin,'Design options')===false && strpos($admin,'Text alignment')===false,'Removed controls stay absent');
 wpcunter_register_shortcode();
 check(strpos($GLOBALS['test_shortcodes']['wpcunter_counter'](array('id'=>1)),'Saved counter')!==false,'Primary shortcode is registered');

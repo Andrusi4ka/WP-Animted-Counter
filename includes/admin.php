@@ -14,7 +14,7 @@ function wpcunter_fields() {
 		'color_scheme' => array( 'Color scheme', array( ''=>'Inherited', 'light'=>'Light', 'dark'=>'Dark', 'custom'=>'Custom' ), '', 'general' ),
 		'color' => array( 'Custom color', 'color', '#333333', 'general' ),
 		'el_class' => array( 'Extra CSS classes', 'text', '', 'general' ),
-		'counter_animation' => array( 'Animation', array( 'none'=>'None — number only', 'ring'=>'Ring fill', 'ring_marker'=>'Arc with marker', 'ring_band'=>'Gradient arc with marker' ), 'none', 'general' ),
+		'counter_animation' => array( 'Effect', array( 'none'=>'None — number only', 'ring'=>'Ring fill', 'ring_marker'=>'Arc with marker', 'ring_band'=>'Gradient arc with marker', 'speedometer'=>'Speedometer' ), 'none', 'general' ),
 		'duration' => array( 'Animation duration, ms', 'number', '2000', 'general' ),
 		'slow_down' => array( 'Slow down at the end', 'checkbox', '1', 'general' ),
 		'ring_size' => array( 'Ring diameter, px', 'number', '160', 'general' ),
@@ -22,6 +22,13 @@ function wpcunter_fields() {
 		'ring_color' => array( 'Ring color', 'color', '#cb943e', 'general' ),
 		'marker_size' => array( 'Marker diameter, px', 'number', '22', 'general' ),
 		'marker_color' => array( 'Marker color', 'color', '#ffffff', 'general' ),
+		'gauge_max' => array( 'Scale maximum', 'number', '', 'general' ),
+		'gauge_sweep' => array( 'Scale angle, degrees', 'number', '270', 'general' ),
+		'gauge_ticks' => array( 'Tick marks', 'number', '7', 'general' ),
+		'track_color' => array( 'Track and tick color', 'color', '#ffffff', 'general' ),
+		'gauge_needle' => array( 'Show needle', 'checkbox', '1', 'general' ),
+		'needle_color' => array( 'Needle color', 'color', '#ffffff', 'general' ),
+		'gauge_wobble' => array( 'Wobble at the end', 'number', '3', 'general' ),
 		'padding' => array( 'Padding, px', 'number', '0', 'design' ),
 		'margin' => array( 'Margin, px', 'number', '0', 'design' ),
 		'background' => array( 'Background color', 'text', '', 'design' ),
@@ -93,70 +100,20 @@ add_action( 'add_meta_boxes_wpcunter', function() {
 		}
 		echo '</div>';
 	}, 'wpcunter', 'side', 'high');
-	add_meta_box( 'wpcunter-editor', 'Animated Counter — Settings', 'wpcunter_editor', 'wpcunter', 'normal', 'high' );
+	add_meta_box( 'wpcunter-editor', 'Counter settings', 'wpcunter_editor', 'wpcunter', 'normal', 'high' );
 	add_meta_box( 'wpcunter-shortcode', 'Embed counter', function( $post ) {
 		echo '<p>Save the counter, then insert this shortcode:</p><input class="widefat" readonly aria-label="Shortcode" value="' . esc_attr( '[wpcunter_counter id="' . $post->ID . '"]' ) . '">';
 	}, 'wpcunter', 'side' );
 } );
 
-function wpcunter_editor( $post ) {
-	wp_nonce_field( 'wpcunter_save', 'wpcunter_nonce' );
-	$values = wpcunter_values( $post->ID );
-	echo '<div class="wpcunter-editor"><div class="wpcunter-panel" id="wpcunter-panel-general"><div class="wpcunter-grid"><div class="wpcunter-column wpcunter-column-left"><fieldset class="wpcunter-settings-block"><legend>Numbers</legend><div class="wpcunter-settings-content">';
-		foreach ( wpcunter_fields() as $key=>$field ) {
-			if ( $field[3] !== 'general' ) { continue; }
-			if ($key==='color_scheme') {
-				echo '</div></fieldset>';
-				echo '<fieldset class="wpcunter-settings-block"><legend>Appearance</legend><div class="wpcunter-settings-content">';
-			}
-			if ($key==='el_class') { echo '</div></fieldset>'; }
-			if ($key==='label') { echo '</div></fieldset><fieldset class="wpcunter-settings-block"><legend>Text</legend><div class="wpcunter-settings-content">'; }
-			if ($key==='counter_animation') { echo '</div><div class="wpcunter-column wpcunter-column-right"><fieldset class="wpcunter-settings-block"><legend>Animations</legend><div class="wpcunter-settings-content">'; }
-			if ($key==='start_value') { echo '<div class="wpcunter-value-fields">'; }
-			if ($key==='font_size') { echo '<div class="wpcunter-type-fields">'; }
-			if ($key==='label_font_size') { echo '<div class="wpcunter-text-fields">'; }
-			if ($key==='ring_size') { echo '<div class="wpcunter-ring-fields">'; }
-			if ($key==='marker_size') { echo '<div class="wpcunter-marker-fields">'; }
-			if ($key==='counter_animation') { echo '<div class="wpcunter-animation-fields">'; }
-			if ($field[1]==='checkbox') {
-				echo '<div class="wpcunter-field" data-field="' . esc_attr($key) . '"><input type="hidden" name="wpcunter_settings[' . esc_attr($key) . ']" value="0"><label class="wpcunter-checkbox"><input type="checkbox" id="wpcunter-' . esc_attr($key) . '" name="wpcunter_settings[' . esc_attr($key) . ']" value="1"' . checked($values[$key], '1', false) . '> ' . esc_html($field[0]) . '</label></div>';
-				if ($key==='slow_down') { echo '</div>'; }
-				continue;
-			}
-			if (in_array($key,wpcunter_responsive_keys(),true)) {
-				wpcunter_responsive_field($key,$field,$values);
-				if (in_array($key,array('font_weight','label_weight'),true)) { echo '</div>'; }
-				continue;
-			}
-			echo '<div class="wpcunter-field" data-field="' . esc_attr($key) . '"><label for="wpcunter-' . esc_attr($key) . '">' . esc_html($field[0]) . '</label>';
-			$attrs = ' id="wpcunter-' . esc_attr($key) . '" name="wpcunter_settings[' . esc_attr($key) . ']"';
-			if ($key==='duration') { $attrs .= ' min="100" max="60000"'; }
-			if ($key==='ring_size') { $attrs .= ' min="80" max="1000"'; }
-			if ($key==='ring_thickness') { $attrs .= ' min="1" max="20"'; }
-			if ( is_array($field[1]) ) {
-				echo '<select' . $attrs . '>';
-				foreach ( $field[1] as $value=>$name ) { echo '<option value="' . esc_attr($value) . '"' . selected($values[$key],$value,false) . '>' . esc_html($name) . '</option>'; }
-				echo '</select>';
-			} else {
-				echo '<input type="' . esc_attr($field[1]) . '"' . $attrs . ' value="' . esc_attr($values[$key]) . '"' . ($field[1]==='number'?' step="1"':'') . '>';
-			}
-			if ($key==='suffix') { echo '<p class="description">Shown after the number, for example: units, m, +, %.</p>'; }
-			if ($key==='counter_animation') { echo '<p class="description" data-effect-description>Choose a visual effect to accompany the number.</p>'; }
-			if ($key==='duration') { echo '<p class="description">1000 ms = 1 second. Sets the total time for the number and effect.</p>'; }
-			if ($key==='color') { echo '<p class="description">Applies to the number, suffix and label. Effect colors are set under Animations.</p>'; }
-			echo '</div>';
-			if ($key==='suffix') { echo '</div>'; }
-			if ($key==='ring_color') { echo '</div>'; }
-			if ($key==='marker_color') { echo '</div>'; }
-		}
-	echo '</div></fieldset></div></div></div></div>';
-}
-
 add_action( 'admin_enqueue_scripts', function() {
 	$screen = get_current_screen();
 	if ( !$screen || $screen->post_type !== 'wpcunter' ) { return; }
 	wp_enqueue_style('wpcunter-admin', plugins_url('../assets/admin.css', __FILE__), array('dashicons'), wpcunter_asset_version('assets/admin.css'));
-	wp_enqueue_script('wpcunter-admin', plugins_url('../assets/admin.js', __FILE__), array(), wpcunter_asset_version('assets/admin.js'), true);
+	// The color picker, as Relevant Slider's (assets/vendor/pickr, MIT).
+	wp_enqueue_style('wpcunter-pickr', plugins_url('../assets/vendor/pickr/classic.min.css', __FILE__), array(), '1.9.1');
+	wp_enqueue_script('wpcunter-pickr', plugins_url('../assets/vendor/pickr/pickr.min.js', __FILE__), array(), '1.9.1', true);
+	wp_enqueue_script('wpcunter-admin', plugins_url('../assets/admin.js', __FILE__), array('wpcunter-pickr'), wpcunter_asset_version('assets/admin.js'), true);
 } );
 
 add_action( 'save_post_wpcunter', function( $id ) {

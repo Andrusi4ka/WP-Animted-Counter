@@ -1,7 +1,7 @@
 {
   "path": ["includes", "assets", "wp-cunter.php"],
   "pattern": "**/*.{php,js,css}",
-  "ignore": ["**/images/**"],
+  "ignore": ["**/images/**", "**/vendor/**"],
   "minLines": 10,
   "minTokens": 100,
   "threshold": 0,

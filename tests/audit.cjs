@@ -6,7 +6,8 @@ const root = path.join(__dirname, '..');
 function files(dir) {
     return fs.readdirSync(dir, {withFileTypes: true}).flatMap(entry => {
         const name = path.join(dir, entry.name);
-        if (['node_modules', '.git', 'dist', 'docs'].includes(entry.name)) return [];
+        // Bundled third-party code (assets/vendor) is checked by its own project.
+        if (['node_modules', '.git', 'dist', 'docs', 'vendor'].includes(entry.name)) return [];
         return entry.isDirectory() ? files(name) : [name];
     });
 }
